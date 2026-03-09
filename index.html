@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VocabForge — 英単語を鍛える</title>
+    <meta name="description" content="エビングハウスの忘却曲線に基づく英単語学習アプリ。写真から単語を取り込み、科学的な間隔反復で効率的に覚えよう。">
+    <meta name="theme-color" content="#0f0f1a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===== ナビゲーション ===== -->
+    <nav id="bottom-nav">
+        <button class="nav-btn active" data-screen="home" id="nav-home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">ホーム</span>
+        </button>
+        <button class="nav-btn" data-screen="import" id="nav-import">
+            <span class="nav-icon">📸</span>
+            <span class="nav-label">取込</span>
+        </button>
+        <button class="nav-btn" data-screen="wordbook" id="nav-wordbook">
+            <span class="nav-icon">📖</span>
+            <span class="nav-label">単語帳</span>
+        </button>
+        <button class="nav-btn" data-screen="study" id="nav-study">
+            <span class="nav-icon">🧠</span>
+            <span class="nav-label">学習</span>
+        </button>
+        <button class="nav-btn" data-screen="dashboard" id="nav-dashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">統計</span>
+        </button>
+    </nav>
+
+    <!-- ===== ホーム画面 ===== -->
+    <main id="screen-home" class="screen active">
+        <div class="home-container">
+            <div class="home-hero">
+                <div class="hero-icon">🔥</div>
+                <h1>VocabForge</h1>
+                <p class="hero-subtitle">忘却曲線で鍛える英単語</p>
+            </div>
+
+            <div class="home-stats-grid">
+                <div class="stat-card glass" id="home-stat-review">
+                    <div class="stat-number" id="home-review-count">0</div>
+                    <div class="stat-label">今日の復習</div>
+                    <div class="stat-icon">📝</div>
+                </div>
+                <div class="stat-card glass" id="home-stat-streak">
+                    <div class="stat-number" id="home-streak-count">0</div>
+                    <div class="stat-label">連続日数</div>
+                    <div class="stat-icon">🔥</div>
+                </div>
+                <div class="stat-card glass" id="home-stat-total">
+                    <div class="stat-number" id="home-total-count">0</div>
+                    <div class="stat-label">総単語数</div>
+                    <div class="stat-icon">📚</div>
+                </div>
+                <div class="stat-card glass" id="home-stat-mastered">
+                    <div class="stat-number" id="home-mastered-count">0</div>
+                    <div class="stat-label">習得済み</div>
+                    <div class="stat-icon">✅</div>
+                </div>
+            </div>
+
+            <div class="home-actions">
+                <button class="btn btn-primary btn-lg" id="btn-start-review">
+                    <span>🧠</span> 今日の復習を始める
+                </button>
+                <button class="btn btn-secondary btn-lg" id="btn-start-new">
+                    <span>📸</span> 新しい単語を追加
+                </button>
+            </div>
+
+            <div class="home-info glass">
+                <h3>📖 忘却曲線とは？</h3>
+                <p>エビングハウスの研究によると、学習後24時間で約70%を忘れてしまいます。しかし、適切なタイミングで復習すれば、記憶の定着率は劇的に向上します。</p>
+                <div class="srs-schedule">
+                    <div class="srs-step"><span class="srs-badge">1回目</span> 24時間後</div>
+                    <div class="srs-step"><span class="srs-badge">2回目</span> 3日後</div>
+                    <div class="srs-step"><span class="srs-badge">3回目</span> 7日後</div>
+                    <div class="srs-step"><span class="srs-badge">4回目</span> 14日後</div>
+                    <div class="srs-step"><span class="srs-badge">5回目</span> 30日後</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== 取込画面 ===== -->
+    <main id="screen-import" class="screen">
+        <div class="screen-header">
+            <h2>📸 単語を取り込む</h2>
+            <p>写真から単語を読み取るか、手入力で追加できます</p>
+        </div>
+
+        <div class="import-tabs">
+            <button class="tab-btn active" data-tab="camera" id="tab-camera">📷 カメラ / 写真</button>
+            <button class="tab-btn" data-tab="manual" id="tab-manual">✏️ 手入力</button>
+        </div>
+
+        <!-- カメラ/写真タブ -->
+        <div class="tab-content active" id="tab-content-camera">
+            <div class="upload-zone glass" id="upload-zone">
+                <div class="upload-icon">📷</div>
+                <p>タップして写真を撮影またはアップロード</p>
+                <input type="file" id="image-input" accept="image/*" capture="environment" hidden>
+            </div>
+            <div class="ocr-preview" id="ocr-preview" style="display:none;">
+                <img id="preview-image" alt="プレビュー">
+                <div class="ocr-status" id="ocr-status">
+                    <div class="spinner"></div>
+                    <span>文字を認識中...</span>
+                </div>
+            </div>
+            <div class="ocr-results" id="ocr-results" style="display:none;">
+                <h3>認識結果を確認・編集してください</h3>
+                <div id="ocr-word-list"></div>
+                <div class="ocr-actions">
+                    <button class="btn btn-secondary" id="btn-add-ocr-row">＋ 行を追加</button>
+                    <button class="btn btn-primary" id="btn-save-ocr">📖 単語帳に保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 手入力タブ -->
+        <div class="tab-content" id="tab-content-manual">
+            <div class="manual-form glass">
+                <div class="form-group">
+                    <label for="manual-word">英単語</label>
+                    <input type="text" id="manual-word" placeholder="例: substantial" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="manual-meaning">意味（日本語）</label>
+                    <input type="text" id="manual-meaning" placeholder="例: かなりの、実質的な" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="manual-example">例文（任意）</label>
+                    <input type="text" id="manual-example" placeholder="例: A substantial amount of money" autocomplete="off">
+                </div>
+                <button class="btn btn-primary" id="btn-save-manual">💾 単語帳に追加</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== 単語帳画面 ===== -->
+    <main id="screen-wordbook" class="screen">
+        <div class="screen-header">
+            <h2>📖 マイ単語帳</h2>
+            <div class="wordbook-controls">
+                <input type="text" id="wordbook-search" placeholder="🔍 検索..." class="search-input">
+                <select id="wordbook-filter" class="filter-select">
+                    <option value="all">すべて</option>
+                    <option value="new">未学習</option>
+                    <option value="learning">学習中</option>
+                    <option value="mastered">習得済み</option>
+                </select>
+            </div>
+        </div>
+        <div class="wordbook-list" id="wordbook-list">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>まだ単語が登録されていません</p>
+                <button class="btn btn-primary" id="btn-go-import">📸 単語を追加する</button>
+            </div>
+        </div>
+        <div class="wordbook-footer">
+            <button class="btn btn-outline btn-sm" id="btn-export">📤 エクスポート</button>
+            <button class="btn btn-outline btn-sm" id="btn-import-json">📥 インポート</button>
+            <input type="file" id="import-json-input" accept=".json" hidden>
+        </div>
+    </main>
+
+    <!-- ===== 学習画面 ===== -->
+    <main id="screen-study" class="screen">
+        <!-- 学習モード選択 -->
+        <div id="study-mode-select">
+            <div class="screen-header">
+                <h2>🧠 学習モード</h2>
+            </div>
+            <div class="mode-cards">
+                <button class="mode-card glass" id="btn-mode-review">
+                    <div class="mode-icon">📝</div>
+                    <h3>今日の復習</h3>
+                    <p>忘却曲線に基づいて、今日復習すべき単語を出題</p>
+                    <div class="mode-count" id="mode-review-count">0語</div>
+                </button>
+                <button class="mode-card glass" id="btn-mode-new">
+                    <div class="mode-icon">🆕</div>
+                    <h3>新規学習</h3>
+                    <p>まだ学習していない単語を10語ずつ導入</p>
+                    <div class="mode-count" id="mode-new-count">0語</div>
+                </button>
+                <button class="mode-card glass" id="btn-mode-all">
+                    <div class="mode-icon">🔀</div>
+                    <h3>全体復習</h3>
+                    <p>すべての単語からランダムに出題</p>
+                    <div class="mode-count" id="mode-all-count">0語</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 学習セッション（カード） -->
+        <div id="study-session" style="display:none;">
+            <div class="session-header">
+                <button class="btn btn-ghost" id="btn-end-session">✕ 終了</button>
+                <div class="session-progress">
+                    <span id="session-current">0</span> / <span id="session-total">0</span>
+                </div>
+                <div class="session-mode-label" id="session-mode-label"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="session-progress-bar"></div>
+            </div>
+
+            <div class="card-container" id="card-container">
+                <div class="flash-card" id="flash-card">
+                    <div class="card-inner" id="card-inner">
+                        <div class="card-front">
+                            <div class="card-word" id="card-word"></div>
+                            <div class="card-hint">タップして意味を確認 👆</div>
+                        </div>
+                        <div class="card-back">
+                            <div class="card-meaning" id="card-meaning"></div>
+                            <div class="card-example" id="card-example"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="answer-buttons" id="answer-buttons" style="display:none;">
+                <button class="btn btn-wrong" id="btn-forgot">
+                    <span>👎</span> もう一回
+                </button>
+                <button class="btn btn-correct" id="btn-remembered">
+                    <span>👍</span> 覚えた
+                </button>
+            </div>
+        </div>
+
+        <!-- セッション結果 -->
+        <div id="study-result" style="display:none;">
+            <div class="result-container">
+                <div class="result-icon">🎉</div>
+                <h2>セッション完了！</h2>
+                <div class="result-stats glass">
+                    <div class="result-stat">
+                        <div class="result-stat-number" id="result-total">0</div>
+                        <div class="result-stat-label">出題数</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-number correct" id="result-correct">0</div>
+                        <div class="result-stat-label">覚えた</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-number wrong" id="result-wrong">0</div>
+                        <div class="result-stat-label">もう一回</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg" id="btn-back-home">🏠 ホームに戻る</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== ダッシュボード画面 ===== -->
+    <main id="screen-dashboard" class="screen">
+        <div class="screen-header">
+            <h2>📊 学習統計</h2>
+        </div>
+        <div class="dashboard-grid">
+            <div class="dash-card glass">
+                <h3>語彙レベル分布</h3>
+                <div class="level-bars" id="level-bars">
+                    <div class="level-bar-row">
+                        <span class="level-label">未学習</span>
+                        <div class="level-bar-track"><div class="level-bar-fill new" id="bar-new" style="width:0%"></div></div>
+                        <span class="level-count" id="count-new">0</span>
+                    </div>
+                    <div class="level-bar-row">
+                        <span class="level-label">学習中</span>
+                        <div class="level-bar-track"><div class="level-bar-fill learning" id="bar-learning" style="width:0%"></div></div>
+                        <span class="level-count" id="count-learning">0</span>
+                    </div>
+                    <div class="level-bar-row">
+                        <span class="level-label">習得済</span>
+                        <div class="level-bar-track"><div class="level-bar-fill mastered" id="bar-mastered" style="width:0%"></div></div>
+                        <span class="level-count" id="count-mastered">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dash-card glass">
+                <h3>学習履歴（直近7日）</h3>
+                <div class="history-chart" id="history-chart"></div>
+            </div>
+            <div class="dash-card glass">
+                <h3>忘却曲線</h3>
+                <div class="curve-info">
+                    <p>適切なタイミングで復習することで、記憶の定着率は飛躍的に向上します。</p>
+                    <div class="curve-visual" id="curve-visual">
+                        <div class="curve-bar" style="--h: 100%"><span>学習直後</span><em>100%</em></div>
+                        <div class="curve-bar" style="--h: 33%"><span>24h後</span><em>33%</em></div>
+                        <div class="curve-bar review" style="--h: 80%"><span>復習1</span><em>80%</em></div>
+                        <div class="curve-bar review" style="--h: 90%"><span>復習2</span><em>90%</em></div>
+                        <div class="curve-bar review" style="--h: 95%"><span>復習3</span><em>95%</em></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== 編集モーダル ===== -->
+    <div class="modal-overlay" id="edit-modal" style="display:none;">
+        <div class="modal glass">
+            <div class="modal-header">
+                <h3>単語を編集</h3>
+                <button class="btn btn-ghost" id="btn-close-modal">✕</button>
+            </div>
+            <div class="form-group">
+                <label for="edit-word">英単語</label>
+                <input type="text" id="edit-word">
+            </div>
+            <div class="form-group">
+                <label for="edit-meaning">意味</label>
+                <input type="text" id="edit-meaning">
+            </div>
+            <div class="form-group">
+                <label for="edit-example">例文</label>
+                <input type="text" id="edit-example">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="btn-delete-word">🗑 削除</button>
+                <button class="btn btn-primary" id="btn-save-edit">💾 保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Toast通知 ===== -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="words.js"></script>
+    <script src="ocr.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
